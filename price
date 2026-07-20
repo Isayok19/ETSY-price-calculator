@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Etsy 定价计算器</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap');
+
+  :root{
+    --paper:#F7F2EA;
+    --card:#FFFDF9;
+    --ink:#241C15;
+    --ink-soft:#6B6055;
+    --line:#E7DCC9;
+    --etsy:#F1641E;
+    --etsy-deep:#C74E14;
+    --sage:#5C7A5A;
+    --sage-soft:#EAF0E6;
+    --warn:#B5482A;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    padding:28px 20px 60px;
+  }
+  .wrap{max-width:960px;margin:0 auto;}
+
+  .masthead{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:16px;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:14px;
+    margin-bottom:24px;
+    flex-wrap:wrap;
+  }
+  .masthead h1{
+    font-family:'Fraunces',serif;
+    font-weight:700;
+    font-size:26px;
+    margin:0;
+    letter-spacing:-0.01em;
+  }
+  .masthead h1 span{color:var(--etsy);}
+  .masthead .tag{
+    font-size:12px;
+    color:var(--ink-soft);
+    font-family:'JetBrains Mono',monospace;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:340px 1fr;
+    gap:20px;
+  }
+  @media (max-width:760px){ .grid{grid-template-columns:1fr;} }
+
+  .panel{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:20px;
+  }
+  .panel h2{
+    font-family:'Fraunces',serif;
+    font-size:15px;
+    font-weight:600;
+    margin:0 0 14px;
+    color:var(--etsy-deep);
+    text-transform:uppercase;
+    letter-spacing:.05em;
+  }
+
+  .field{margin-bottom:14px;}
+  .field label{
+    display:flex;
+    justify-content:space-between;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin-bottom:5px;
+  }
+  .field label b{color:var(--ink);font-weight:600;}
+  .field .unit{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-soft);}
+  .field input[type=number]{
+    width:100%;
+    padding:9px 10px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    background:#fff;
+    font-family:'JetBrains Mono',monospace;
+    font-size:14px;
+    color:var(--ink);
+  }
+  .field input[type=number]:focus{outline:2px solid var(--etsy);outline-offset:1px;}
+  .field select{
+    width:100%;
+    padding:9px 10px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    background:#fff;
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;
+    color:var(--ink);
+  }
+  .field select:focus{outline:2px solid var(--etsy);outline-offset:1px;}
+
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+  hr.div{border:none;border-top:1px dashed var(--line);margin:16px 0;}
+
+  .slider-wrap{margin-bottom:6px;}
+  .slider-wrap input[type=range]{width:100%;accent-color:var(--etsy);}
+  .slider-val{
+    font-family:'JetBrains Mono',monospace;
+    font-weight:700;
+    color:var(--etsy-deep);
+    font-size:15px;
+  }
+
+  .hero{
+    background:linear-gradient(135deg,#2B2118,#241C15);
+    color:#F7F2EA;
+    border-radius:10px;
+    padding:22px 24px;
+    margin-bottom:18px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:16px;
+  }
+  .hero .label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#C9BCA7;font-family:'JetBrains Mono',monospace;}
+  .hero .price{font-family:'Fraunces',serif;font-weight:700;font-size:40px;color:#fff;line-height:1;margin-top:4px;}
+  .hero .sub{font-size:12.5px;color:#C9BCA7;margin-top:6px;}
+  .hero .badge{
+    background:var(--etsy);
+    color:#fff;
+    font-family:'JetBrains Mono',monospace;
+    font-weight:600;
+    font-size:13px;
+    padding:8px 14px;
+    border-radius:999px;
+  }
+
+  .barcard{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:18px 20px;
+    margin-bottom:18px;
+  }
+  .barcard h2{
+    font-family:'Fraunces',serif;
+    font-size:14px;
+    font-weight:600;
+    margin:0 0 12px;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    letter-spacing:.05em;
+  }
+  .bar{
+    display:flex;
+    height:34px;
+    border-radius:6px;
+    overflow:hidden;
+    border:1px solid var(--line);
+  }
+  .bar div{display:flex;align-items:center;justify-content:center;font-size:11px;font-family:'JetBrains Mono',monospace;color:#fff;white-space:nowrap;overflow:hidden;}
+  .seg-cost{background:#8C7B63;}
+  .seg-etsy{background:var(--etsy);}
+  .seg-disc{background:#C9A15A;}
+  .seg-profit{background:var(--sage);}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--ink-soft);}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .dot{width:9px;height:9px;border-radius:2px;display:inline-block;}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th,td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line);}
+  th:first-child,td:first-child{text-align:left;}
+  th{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.03em;font-weight:600;}
+  td{font-family:'JetBrains Mono',monospace;}
+  tr.highlight td{background:var(--sage-soft);font-weight:700;}
+  .profit-pos{color:var(--sage);}
+  .profit-neg{color:var(--warn);}
+
+  .foot-note{
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-top:14px;
+    line-height:1.6;
+    border-top:1px dashed var(--line);
+    padding-top:12px;
+  }
+  .foot-note code{font-family:'JetBrains Mono',monospace;background:#F0E9DC;padding:1px 5px;border-radius:4px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="masthead">
+    <h1>Etsy <span>定价</span> 计算器</h1>
+    <div class="tag">成本 → 到手利润 · 一键换算</div>
+  </div>
+
+  <div class="grid">
+    <!-- LEFT: INPUTS -->
+    <div class="panel">
+      <h2>① 成本输入</h2>
+      <div class="row2">
+        <div class="field">
+          <label>进货价 <span class="unit">CNY</span></label>
+          <input type="number" id="goods" value="88" step="1">
+        </div>
+        <div class="field">
+          <label>运费 <span class="unit">CNY</span></label>
+          <input type="number" id="ship" value="70" step="1">
+        </div>
+      </div>
+      <div class="field">
+        <label>结算币种 <span class="unit">Listing Currency</span></label>
+        <select id="currency">
+          <option value="EUR" data-rate="0.13" data-symbol="€">EUR 欧元 · €</option>
+          <option value="USD" data-rate="0.14" data-symbol="$">USD 美元 · $</option>
+          <option value="CAD" data-rate="0.19" data-symbol="C$">CAD 加币 · C$</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>汇率 <span class="unit" id="rateUnit">1 CNY = ? EUR</span></label>
+        <input type="number" id="rate" value="0.13" step="0.001">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Listing Fee <span class="unit" id="listingFeeUnit">EUR</span></label>
+          <input type="number" id="listingFee" value="0.20" step="0.01">
+        </div>
+        <div class="field">
+          <label>广告费 <span class="unit" id="adFeeUnit">EUR</span></label>
+          <input type="number" id="adFee" value="1.00" step="0.01">
+        </div>
+      </div>
+
+      <hr class="div">
+      <h2>② 平台 & 折扣</h2>
+      <div class="row2">
+        <div class="field">
+          <label>Etsy 抽成 <span class="unit">%</span></label>
+          <input type="number" id="etsyFee" value="13" step="0.5">
+        </div>
+        <div class="field">
+          <label>店铺折扣 <span class="unit">%</span></label>
+          <input type="number" id="discount" value="15" step="1">
+        </div>
+      </div>
+      <div class="field">
+        <label>安全缓冲 <span class="unit" id="bufferUnit">EUR（应对汇率/运费波动）</span></label>
+        <input type="number" id="buffer" value="1.00" step="0.10">
+      </div>
+
+      <hr class="div">
+      <h2>③ 目标利润率</h2>
+      <div class="slider-wrap">
+        <input type="range" id="profitSlider" min="5" max="200" step="1" value="15">
+      </div>
+      <div style="display:flex;justify-content:space-between;">
+        <span style="font-size:12px;color:var(--ink-soft);">拖动调整</span>
+        <span class="slider-val" id="profitVal">15%</span>
+      </div>
+    </div>
+
+    <!-- RIGHT: OUTPUTS -->
+    <div>
+      <div class="hero">
+        <div>
+          <div class="label">建议填写原价（折扣前）</div>
+          <div class="price" id="heroPrice">€0.00</div>
+          <div class="sub" id="heroSub">折后显示价 —</div>
+        </div>
+        <div class="badge" id="heroBadge">利润 —</div>
+      </div>
+
+      <div class="barcard">
+        <h2>价格构成 · 原价 = 100%</h2>
+        <div class="bar" id="priceBar"></div>
+        <div class="legend">
+          <span><i class="dot" style="background:#8C7B63"></i>总成本</span>
+          <span><i class="dot" style="background:var(--etsy)"></i>Etsy抽成</span>
+          <span><i class="dot" style="background:#C9A15A"></i>折扣让利</span>
+          <span><i class="dot" style="background:var(--sage)"></i>你的净利润</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>常见利润率对照表</h2>
+        <table>
+          <thead>
+            <tr><th>目标利润</th><th>建议原价</th><th>折后价</th><th>到手</th><th>实际利润</th><th>实际利润率</th></tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+        <div class="foot-note">
+          公式：<code>原价 = ceil(总成本 × (1+利润率) ÷ [(1-折扣)×(1-Etsy抽成)] + 安全缓冲) − 0.01</code><br>
+          总成本 = (进货价 + 运费) × 汇率 + Listing Fee + 广告费。安全缓冲用于把价格再往上推一档、凑到 .99 结尾，抵消汇率/运费波动风险，可设为 0 关闭。
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function $(id){return document.getElementById(id);}
+
+function calc(profitRatePct, cfg){
+  const totalCostCNY = cfg.goods + cfg.ship;
+  const totalCostEUR = totalCostCNY * cfg.rate + cfg.listingFee + cfg.adFee;
+  const discount = cfg.discount/100;
+  const etsyFee = cfg.etsyFee/100;
+  const factor = (1-discount) * (1-etsyFee);
+  const profitRate = profitRatePct/100;
+
+  const rawPrice = totalCostEUR * (1+profitRate) / factor;
+  const buffered = rawPrice + cfg.buffer;
+  const price = Math.ceil(buffered) - 0.01; // round up to nearest X.99
+
+  const discountedPrice = price * (1-discount);
+  const takeHome = discountedPrice * (1-etsyFee);
+  const actualProfit = takeHome - totalCostEUR;
+  const actualProfitRate = totalCostEUR > 0 ? (actualProfit/totalCostEUR*100) : 0;
+
+  return {totalCostEUR, price, discountedPrice, takeHome, actualProfit, actualProfitRate};
+}
+
+function readCfg(){
+  return {
+    goods: parseFloat($('goods').value)||0,
+    ship: parseFloat($('ship').value)||0,
+    rate: parseFloat($('rate').value)||0,
+    listingFee: parseFloat($('listingFee').value)||0,
+    adFee: parseFloat($('adFee').value)||0,
+    etsyFee: parseFloat($('etsyFee').value)||0,
+    discount: parseFloat($('discount').value)||0,
+    buffer: parseFloat($('buffer').value)||0,
+  };
+}
+
+let currentSymbol = '€';
+
+function euro(n){ return currentSymbol + n.toFixed(2); }
+
+function applyCurrency(resetRate){
+  const sel = $('currency');
+  const opt = sel.options[sel.selectedIndex];
+  const code = opt.value;
+  const symbol = opt.dataset.symbol;
+  const defaultRate = opt.dataset.rate;
+  currentSymbol = symbol;
+
+  $('rateUnit').textContent = `1 CNY = ? ${code}`;
+  $('listingFeeUnit').textContent = code;
+  $('adFeeUnit').textContent = code;
+  $('bufferUnit').textContent = `${code}（应对汇率/运费波动）`;
+
+  if(resetRate){
+    $('rate').value = defaultRate;
+  }
+}
+
+function render(){
+  const cfg = readCfg();
+  const targetRate = parseFloat($('profitSlider').value);
+  $('profitVal').textContent = targetRate + '%';
+
+  const main = calc(targetRate, cfg);
+
+  $('heroPrice').textContent = euro(main.price);
+  $('heroSub').textContent = `折后显示价 ${euro(main.discountedPrice)} · 到手 ${euro(main.takeHome)}`;
+  $('heroBadge').textContent = `实际利润 ${euro(main.actualProfit)} (${main.actualProfitRate.toFixed(1)}%)`;
+
+  // composition bar (relative to price = 100%)
+  const p = main.price;
+  const costPct = Math.min(100, main.totalCostEUR/p*100);
+  const etsyPct = Math.min(100-costPct, main.discountedPrice*cfg.etsyFee/100*p ? (main.discountedPrice*(cfg.etsyFee/100))/p*100 : 0);
+  const discPct = Math.max(0, (p - main.discountedPrice)/p*100);
+  const profitPct = Math.max(0, 100 - costPct - etsyPct - discPct);
+
+  const bar = $('priceBar');
+  bar.innerHTML = `
+    <div class="seg-cost" style="width:${costPct}%">${costPct>10?'成本':''}</div>
+    <div class="seg-disc" style="width:${discPct}%">${discPct>8?'折扣':''}</div>
+    <div class="seg-etsy" style="width:${etsyPct}%">${etsyPct>8?'Etsy':''}</div>
+    <div class="seg-profit" style="width:${profitPct}%">${profitPct>8?'利润':''}</div>
+  `;
+
+  // table for common profit targets
+  const targets = [10,15,18,20,25,30,50,100,150,200];
+  const nearest = targets.reduce((best,t)=> Math.abs(t-targetRate)<Math.abs(best-targetRate) ? t : best, targets[0]);
+  const body = $('tableBody');
+  body.innerHTML = targets.map(t=>{
+    const r = calc(t, cfg);
+    const isNear = t === nearest;
+    const profClass = r.actualProfit>=0 ? 'profit-pos':'profit-neg';
+    return `<tr class="${isNear?'highlight':''}">
+      <td>${t}%</td>
+      <td>${euro(r.price)}</td>
+      <td>${euro(r.discountedPrice)}</td>
+      <td>${euro(r.takeHome)}</td>
+      <td class="${profClass}">${euro(r.actualProfit)}</td>
+      <td class="${profClass}">${r.actualProfitRate.toFixed(1)}%</td>
+    </tr>`;
+  }).join('');
+}
+
+document.querySelectorAll('input').forEach(el=>{
+  el.addEventListener('input', render);
+});
+
+$('currency').addEventListener('change', ()=>{
+  applyCurrency(true);
+  render();
+});
+
+applyCurrency(false);
+render();
+</script>
+</body>
+</html>
